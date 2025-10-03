@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "math-challenge-hero",
+      "description": "Abstract shapes representing a math challenge",
+      "imageUrl": "https://images.unsplash.com/photo-1628249470526-f19d8099fa80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YWJzdHJhY3QlMjBtYXRofGVufDB8fHx8MTc1OTQ3NDcxNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract math"
+    },
+    {
+      "id": "logic-puzzle-hero",
+      "description": "A maze or puzzle graphic",
+      "imageUrl": "https://images.unsplash.com/photo-1622617760286-e11b543f5ab7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwdXp6bGUlMjBtYXplfGVufDB8fHx8MTc1OTQ4NTQ4NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "puzzle maze"
+    },
+    {
+      "id": "progress-chart-hero",
+      "description": "An upward trending line graph",
+      "imageUrl": "https://images.unsplash.com/photo-1543286386-2e659306cd6c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjaGFydCUyMGdyYXBofGVufDB8fHx8MTc1OTQ3NTk1MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chart graph"
+    }
+  ]
 }
