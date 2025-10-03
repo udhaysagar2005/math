@@ -27,7 +27,7 @@ export function SidebarNav() {
     <SidebarMenu>
       {navItems.map((item) => (
         <SidebarMenuItem key={item.href}>
-          <Link href={item.href} legacyBehavior passHref>
+          <Link href={item.href}>
             <SidebarMenuButton
               isActive={pathname === item.href}
               tooltip={item.label}
@@ -35,6 +35,7 @@ export function SidebarNav() {
                 'group-data-[collapsible=icon]:justify-center',
                 'group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10'
               )}
+              asChild={false}
             >
               <item.icon className="h-5 w-5" />
               <span className="group-data-[collapsible=icon]:hidden">

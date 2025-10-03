@@ -49,11 +49,11 @@ export default function DashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="mt-auto">
-            <Button asChild className="w-full">
-              <Link href="/math-challenge">
+            <Link href="/math-challenge" className="w-full">
+              <Button asChild={false} className="w-full">
                 Start Challenge <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           </CardContent>
         </Card>
         <Card className="flex flex-col overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-lg">
@@ -79,11 +79,11 @@ export default function DashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="mt-auto">
-            <Button asChild className="w-full">
-              <Link href="/logic-puzzle">
+            <Link href="/logic-puzzle" className="w-full">
+              <Button asChild={false} className="w-full">
                 Start Puzzle <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           </CardContent>
         </Card>
       </div>
