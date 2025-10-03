@@ -4,6 +4,7 @@ export interface MathProblem {
   type: 'math';
   question: string;
   answer: number;
+  options: number[];
   problemType: 'addition' | 'subtraction' | 'multiplication' | 'division';
 }
 
@@ -11,6 +12,7 @@ export interface LogicProblem {
   type: 'logic';
   question: string;
   answer: number;
+  options: number[];
   problemType: 'arithmetic_sequence' | 'geometric_sequence';
 }
 

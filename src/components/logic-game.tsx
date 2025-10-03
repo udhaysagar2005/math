@@ -7,7 +7,6 @@ import type { LogicProblem } from '@/lib/types';
 import { usePerformanceData } from '@/hooks/use-performance-data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import {
   AlertDialog,
@@ -18,8 +17,9 @@ import {
   AlertDialogFooter,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
-import { CheckCircle2, XCircle, Clock, Star, Target } from 'lucide-react';
+import { CheckCircle2, XCircle, Clock, Star, Target, HelpCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 const TOTAL_QUESTIONS = 10;
 const GAME_TIME_SECONDS = 90;
@@ -27,7 +27,6 @@ const GAME_TIME_SECONDS = 90;
 export default function LogicGame() {
   const [level, setLevel] = useState(1);
   const [problem, setProblem] = useState<LogicProblem | null>(null);
-  const [userAnswer, setUserAnswer] = useState('');
   const [questionNumber, setQuestionNumber] = useState(0);
   const [score, setScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -35,13 +34,17 @@ export default function LogicGame() {
   const [gameState, setGameState] = useState<'idle' | 'playing' | 'results'>('idle');
   const [timeLeft, setTimeLeft] = useState(GAME_TIME_SECONDS);
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [lifelineUsed, setLifelineUsed] = useState(false);
+  const [eliminatedOptions, setEliminatedOptions] = useState<number[]>([]);
 
   const { addResult } = usePerformanceData();
   const { toast } = useToast();
 
   const nextProblem = useCallback(() => {
     setFeedback(null);
-    setUserAnswer('');
+    setSelectedAnswer(null);
+    setEliminatedOptions([]);
     setProblem(generateLogicPuzzle(level));
     setQuestionNumber((prev) => prev + 1);
   }, [level]);
@@ -53,6 +56,7 @@ export default function LogicGame() {
     setStreak(0);
     setQuestionNumber(0);
     setTimeLeft(GAME_TIME_SECONDS);
+    setLifelineUsed(false);
     setGameState('playing');
     nextProblem();
   };
@@ -78,11 +82,11 @@ export default function LogicGame() {
     return () => clearInterval(timer);
   }, [gameState]);
 
-  const handleAnswerSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!problem || userAnswer.trim() === '') return;
-
-    const answerIsCorrect = parseInt(userAnswer, 10) === problem.answer;
+  const handleAnswerSelect = (answer: number) => {
+    if (feedback) return;
+    setSelectedAnswer(answer);
+    
+    const answerIsCorrect = answer === problem!.answer;
 
     if (answerIsCorrect) {
       setFeedback('correct');
@@ -102,8 +106,16 @@ export default function LogicGame() {
 
     setTimeout(() => {
         nextProblem();
-    }, 500);
+    }, 1000);
   };
+
+  const useLifeline = () => {
+    if (lifelineUsed || !problem) return;
+    setLifelineUsed(true);
+    const wrongOptions = problem.options.filter(opt => opt !== problem.answer);
+    setEliminatedOptions(wrongOptions.slice(0, 2));
+  };
+
 
   const progressPercentage = useMemo(() => (questionNumber / TOTAL_QUESTIONS) * 100, [questionNumber]);
   const timeProgressPercentage = useMemo(() => (timeLeft / GAME_TIME_SECONDS) * 100, [timeLeft]);
@@ -138,7 +150,7 @@ export default function LogicGame() {
            <Progress value={progressPercentage} className="h-2" />
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleAnswerSubmit} className="flex flex-col gap-6 items-center">
+          <div className="flex flex-col gap-6 items-center">
             <div className="relative w-full h-24">
                 <AnimatePresence>
                 <motion.div
@@ -155,36 +167,36 @@ export default function LogicGame() {
                 </AnimatePresence>
             </div>
             
-            <div className="relative w-full">
-              <Input
-                type="number"
-                value={userAnswer}
-                onChange={(e) => setUserAnswer(e.target.value)}
-                placeholder="Next number"
-                className={`text-center text-2xl h-14 transition-all duration-300 ${
-                  feedback === 'correct' ? 'ring-2 ring-green-500 bg-green-50' : ''
-                } ${
-                  feedback === 'incorrect' ? 'ring-2 ring-red-500 bg-red-50' : ''
-                }`}
-                autoFocus
-                onKeyDown={(e) => { if (e.key === 'Enter') handleAnswerSubmit(e) }}
-              />
-              <AnimatePresence>
-              {feedback && (
-                  <motion.div
-                      initial={{ scale: 0.5, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.5, opacity: 0 }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2"
-                  >
-                      {feedback === 'correct' && <CheckCircle2 className="text-green-500" />}
-                      {feedback === 'incorrect' && <XCircle className="text-red-500" />}
-                  </motion.div>
-              )}
-              </AnimatePresence>
+            <div className="grid grid-cols-2 gap-4 w-full">
+              {problem.options.map(option => {
+                const isSelected = selectedAnswer === option;
+                const isCorrect = problem.answer === option;
+                const isEliminated = eliminatedOptions.includes(option);
+
+                return (
+                    <Button
+                        key={option}
+                        onClick={() => handleAnswerSelect(option)}
+                        disabled={feedback !== null || isEliminated}
+                        className={cn("h-16 text-xl",
+                            isSelected && feedback === 'correct' && 'bg-green-500 hover:bg-green-600',
+                            isSelected && feedback === 'incorrect' && 'bg-red-500 hover:bg-red-600',
+                            !isSelected && feedback === 'incorrect' && isCorrect && 'bg-green-500 animate-pulse',
+                        )}
+                        variant={isEliminated ? 'outline' : 'secondary'}
+                    >
+                        {option}
+                        {isSelected && feedback === 'correct' && <CheckCircle2 className="w-6 h-6 ml-2"/>}
+                        {isSelected && feedback === 'incorrect' && <XCircle className="w-6 h-6 ml-2"/>}
+                    </Button>
+                )
+              })}
             </div>
-            <Button type="submit" className="w-full">Submit</Button>
-          </form>
+            <Button onClick={useLifeline} disabled={lifelineUsed} variant="outline" className="w-full">
+              <HelpCircle className="mr-2"/>
+              50/50 Lifeline {lifelineUsed ? '(Used)' : ''}
+            </Button>
+          </div>
         </CardContent>
       </Card>
     );
